@@ -219,57 +219,79 @@ By leveraging `style.css`, you can transform ecode's UI to suit your unique need
 
 ### GUI Color Schemes Spec Map
 
+These are the variables of the base UI theme (`breeze.css`) with their dark-mode values; the light
+mode overrides them with the same roles. A custom UI theme only needs to declare the ones it changes.
+
 ```css
 :root {
-	--primary: #3daee9; /* primary color used to highlight things. buttons and select/hover (selected) + checkbox, etc */
-	--back: #31363b; /* default window background color */
-	--font: #eff0f1; /* default font color */
-	--font-highlight: #8bdcfd; /* color used to highlight that something changed */
-	--font-hint: #898b8d; /* font color of the hints in text inputs. The hint is the text that explains or suggest what to complete to the user, it's commonly also known as the placeholder in HTML */
-	--font-selected-pressed: #eff0f1; /* elements in active list rows and pressed or selected elements like buttons, this sets text and icon color */
-	--button-back: #30353a; /* background color of button elements */
-	--button-border: #6b6f73; /* background border color of button elements */
-	--button-radius: 2dp; /* border radius of button elements */
-	--base-horizontal-padding: 5dp; /** base horizontal padding of most clickable elements (e.g. buttons) */
-	--base-vertical-padding: 5dp; /** base vertical padding of most clickable elements (e.g. buttons) */
-	--border-width: 1dp; /** default border width used in GUI elements with borders */
-	--list-back: #232629; /* background color of list elements (listbox, listview, treeview, tableview, etc) */
-	--separator: #383a3d; /* separator line color */
-	--item-hover: #284150; /* listbox and listview mouse hover background color */
-	--slider-back: #676a6e; /* slider background color */
-	--slider-button: #31363b; /* sliding rail button color */
-	--slider-border: #787b80; /* slider rail button border color */
-	--scrollbar-border: #373a3d; /* scrollbar border color */
-	--scrollbar-button: #4085a9; /* scrollbar button color */
-	--scrollbar-hback-hover: #606365; /* scrollbar background color when hovered / active */
-	--tab-back: #2b3034; /* inactive / not selected tab background color */
-	--tab-line: #616569; /* tab widget separator line color */
-	--tab-active: #31363b; /* active / selected tab background color */
-	--tab-hover: #334e5e; /* intactive / not selected tab background color when hovered */
-	--tab-close: #909396; /* tab close button background color */
-	--tab-close-hover: #863d47; /* tab close button hover background color */
-	--tab-font-active: white; /* active / selected tab text and icon color */
-	--tab-font-inactive: #c0c5cc; /* inactive / not selected tab text color */
-	--icon: #b6bbc2; /* default icon color */
-	--icon-active: white; /* active icon color */
-	--icon-back-hover: #eff0f1; /* icon hover background color (window action like maximize, minimize and close icons) */
-	--icon-line: #dbdbdd; /* in vectorial icons with line primitives this is the line color */
-	--icon-line-hover: #3d4246; /* in vectorial icons with line primitives this is the line color when hovered */
-	--icon-back-alert: #e49aa2;/* icons with alert state background color (this is usually used for close button in tab widget, it's the background color when hovered) */
-	--menu-back: #2d3136; /* menu item background color (menu as in popup menu) */
-	--menu-font: #eff0f1; /* menu item font color (menu as in popup menu) */
-	--menu-border: #616569; /* menu border color (menu as in popup menu) */
-	--menu-font-active: white; /* current menu active item font color (hovered item) */
-	--menu-font-disabled: #6e7275; /* disabled menu item font color (hovered item) */
-	--floating-icon: #96999c; /* this is literally the icon color used for floating icons (which are treated separately from regular icons) */
-	--term-back-color: #1e2127; /* terminal background color (this is for the console element, which is not an actually terminal but a console) */
-	--term-font-color: #abb2bf; /* terminal font color (this is for the console element, which is not an actually terminal but a console) */
-	--highlight-primary: #FFFFFF7A; /* this is only used for the border highlight of selected elements, currently only used for CheckBox, it's literally the underline color of it. */
-	--disabled-color: #727679; /* font color of disabled elements with borders */
-	--disabled-border: #43474c; /* border color of disabled elements with borders */
-	--theme-error: #ff4040; /* font or background color of visual errors */
-	--theme-warning: #ffff40; /* font or background color of visual warnings */
-	--theme-success: #40ff40; /* font or background color of visual success */
-	droppable-hovering-color: #FFFFFF20; /* the foreground color drawn over an item that accepts widgets drop */
+	--primary: #3daee9; /* accent color: focus and hover borders, selections, links, checked boxes, progress bars and sliders */
+	--back: #31363b; /* window background: windows, menu bars, view headers and other surfaces that are not lists */
+	--font: #eff0f1; /* default text and icon color */
+	--font-highlight: #8bdcfd; /* hovered links in markdown views */
+	--font-hint: #898b8d; /* hint text of text inputs (the placeholder in HTML), and secondary text such as calendar weekdays */
+	--font-selected-pressed: #eff0f1; /* text and icons on primary-colored backgrounds: selected rows, selected text and pressed buttons */
+	--button-back: #30353a; /* button background; also tooltips, menu separators and inline code */
+	--button-border: #6b6f73; /* border of buttons, text inputs, combo boxes, spin boxes and list boxes */
+	--check-border: var(--button-border); /* outline of empty check boxes and radio buttons; defaults to --button-border, override it when that border is too faint to show an empty box */
+	--button-radius: 2dp; /* corner radius of buttons, inputs and check boxes */
+	--base-horizontal-padding: 5dp; /* inner horizontal spacing of buttons, inputs and drop-down lists */
+	--base-vertical-padding: 5dp; /* inner vertical spacing of buttons, inputs and drop-down lists */
+	--border-width: 1dp; /* border width of buttons, inputs and other framed controls */
+	--list-back: #232629; /* background of content areas: lists, tables, trees, inputs, text editors and markdown views */
+	--list-back-alt: #1b1e20; /* alternate content background: tabs in a tab bar viewport and alternating table rows */
+	--separator: #31363b; /* separator lines: list and row dividers, splitter handles, rules and window decorations */
+	--item-hover: #284150; /* background of hovered list items, rows and header columns */
+	--slider-back: #676a6e; /* slider track */
+	--slider-button: #31363b; /* slider handle */
+	--slider-border: #787b80; /* border of the slider handle */
+	--scrollbar-border: #373a3d; /* border of the scroll bar track */
+	--scrollbar-button: #4085a9; /* scroll bar thumb */
+	--scrollbar-hback-hover: #606365; /* scroll bar track while hovered */
+	--tab-back: #2b3034; /* background of unselected tabs */
+	--tab-line: #616569; /* lines around tabs and the tab bar, and under markdown headings */
+	--tab-active: #31363b; /* background of the selected tab */
+	--tab-hover: #334e5e; /* background of hovered tabs, and of hovered cells in tables and trees that select cells */
+	--tab-close: #909396; /* tab close button */
+	--tab-close-hover: #863d47; /* tab close button while hovered */
+	--tab-font-active: white; /* text and icon of the selected tab and of hovered tabs */
+	--tab-font-inactive: #c0c5cc; /* text of unselected tabs */
+	--icon: #b6bbc2; /* glyph icons of controls: drop-down arrows, spin box and scroll bar buttons, menu arrows */
+	--icon-active: white; /* glyph icons of controls while hovered */
+	--icon-back-hover: #eff0f1; /* background of hovered window decoration buttons (minimize, maximize and close) */
+	--icon-back-alert: #e49aa2; /* background of the hovered close button of window decorations */
+	--icon-line: #dbdbdd; /* glyph of window decoration buttons */
+	--icon-line-hover: #3d4246; /* glyph of window decoration buttons while hovered */
+	--menu-back: #2d3136; /* background of menus and pop-ups */
+	--menu-font: #eff0f1; /* text of menu items */
+	--menu-border: #616569; /* border of menus */
+	--menu-font-active: white; /* text of the highlighted menu item and of the open menu bar button */
+	--menu-font-disabled: #6e7275; /* text of disabled menu items and icons of disabled buttons */
+	--floating-icon: #96999c; /* icons floating over content, such as the overlay buttons of editors and terminals */
+	--term-back-color: #1e2127; /* background of the console (eepp's console widget, not the terminal) */
+	--term-font-color: #abb2bf; /* text of the console (eepp's console widget, not the terminal) */
+	--highlight-primary: #FFFFFF7A; /* check boxes inside selected rows, where the primary color would not stand out */
+	--disabled-color: #727679; /* text, icons and fills of disabled widgets */
+	--disabled-border: #43474c; /* borders and selected rows of disabled widgets */
+	--check-disabled-border: var(--disabled-border); /* outline of disabled check boxes and radio buttons; defaults to --disabled-border, override it when that border is too faint */
+	--theme-error: #ff4040; /* text or background of errors, such as removed lines in diffs and failed searches */
+	--theme-warning: #ffff40; /* text or background of warnings, and marked text in markdown */
+	--theme-success: #40ff40; /* text or background of successes, such as added lines in diffs */
+}
+
+TabWidget {
+	droppable-hovering-color: #FFFFFF20; /* the color drawn over a tab widget that accepts a dropped tab or widget */
+}
+```
+
+`--check-border` and `--check-disabled-border` follow other variables by default. Declare them
+only when the borders of a palette are too faint for an empty check box to be visible. The Tokyo
+Night themes, for example, use a palette color for both:
+
+```css
+:root {
+	--inherit-base-theme: true;
+	--button-border: #0f0f14;
+	--check-border: #414868;
+	--check-disabled-border: #3b4261;
 }
 ```
