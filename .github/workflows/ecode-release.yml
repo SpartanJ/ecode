@@ -116,7 +116,7 @@ jobs:
           update-alternatives --set c++ /usr/bin/g++
           update-alternatives --config gcc
           update-alternatives --config g++
-          bash projects/linux/scripts/install_sdl2.sh
+          bash projects/linux/scripts/install_sdl3.sh
       - name: Build ecode
         run: |
           bash projects/linux/ecode/build.app.sh --with-static-cpp --arch ${{ matrix.config.arch }}
@@ -161,7 +161,7 @@ jobs:
       - name: Install packaging dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y patchelf binutils curl xvfb xauth libsdl2-dev libdw-dev libfontconfig1 libdbus-1-3 libgl1-mesa-dri libglx-mesa0 libegl-mesa0
+          sudo apt-get install -y patchelf binutils curl xvfb xauth libdw-dev libfontconfig1 libdbus-1-3 libgl1-mesa-dri libglx-mesa0 libegl-mesa0
       - name: Build and verify ecode AnyLinux image
         env:
           VERSION: ${{ needs.release.outputs.version }}
@@ -242,7 +242,7 @@ jobs:
           echo "AR=aarch64-linux-gnu-ar" >> "$GITHUB_ENV"
           echo "RANLIB=aarch64-linux-gnu-ranlib" >> "$GITHUB_ENV"
           echo "STRIP=aarch64-linux-gnu-strip" >> "$GITHUB_ENV"
-          echo "RARCH=arm64" >> "$GITHUB_ENV" >> "$GITHUB_ENV"
+          echo "RARCH=arm64" >> "$GITHUB_ENV"
           echo $(ldd --version)
           echo $(gcc --version)
       - name: Update Packages
@@ -268,7 +268,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get install -y premake4 libfuse2 fuse gcc-aarch64-linux-gnu g++-aarch64-linux-gnu zsync
-          bash projects/linux/scripts/install_sdl2.sh --aarch64
+          bash projects/linux/scripts/install_sdl3.sh --aarch64
       - name: Build ecode
         run: |
           bash projects/linux/ecode/build.app.sh --arch ${{ matrix.config.arch }}
@@ -362,7 +362,7 @@ jobs:
           sudo apt-get update
       - name: Install dependencies
         run: |
-          sudo apt-get install -y libfuse2 fuse
+          sudo apt-get install -y cmake libfuse2 fuse
           wget https://cdn.ensoft.dev/eepp-assets/premake-5.0.0-beta6-linux.tar.gz
           tar xvzf premake-5.0.0-beta6-linux.tar.gz
       - name: Build ecode
@@ -413,18 +413,20 @@ jobs:
           echo "INSTALL_REF=${{ needs.release.outputs.version }}" >> "$GITHUB_ENV"
       - name: Install Dependencies
         run: |
-          brew install bash create-dmg premake p7zip
-          curl -fL -O https://github.com/libsdl-org/SDL/releases/download/release-2.32.10/SDL2-2.32.10.dmg
-          hdiutil attach SDL2-2.32.10.dmg
-          sudo cp -r /Volumes/SDL2/SDL2.framework /Library/Frameworks/
-          hdiutil detach /Volumes/SDL2
+          brew install bash create-dmg premake p7zip cmake pkg-config
+          sdl_prefix="$RUNNER_TEMP/sdl3"
+          bash projects/scripts/build-sdl3.sh "$RUNNER_TEMP/sdl3-build" --install \
+            -DCMAKE_INSTALL_PREFIX="$sdl_prefix" -DCMAKE_INSTALL_LIBDIR=lib \
+            -DCMAKE_OSX_ARCHITECTURES=arm64
+          echo "PKG_CONFIG_PATH=$sdl_prefix/lib/pkgconfig" >> "$GITHUB_ENV"
       - name: Build
         run: |
-          bash projects/macos/ecode/build.app.sh --use-frameworks
-      - name: Verify SDL2 framework packaging
+          bash projects/macos/ecode/build.app.sh
+      - name: Verify SDL3 dylib packaging
         run: |
-          otool -D projects/macos/ecode/ecode.app/Contents/MacOS/SDL2 | grep -F '@rpath/SDL2.framework/Versions/A/SDL2'
-          otool -L projects/macos/ecode/ecode.app/Contents/MacOS/libeepp.dylib | grep -F '@executable_path/SDL2 ('
+          dylib_dir=projects/macos/ecode/ecode.app/Contents/MacOS
+          otool -D "$dylib_dir/libSDL3.0.dylib" | grep -Fx '@loader_path/libSDL3.0.dylib'
+          otool -L "$dylib_dir/libeepp.dylib" | grep -F '@loader_path/libSDL3.0.dylib ('
       - name: Sign Application
         if: env.MACOS_CERTIFICATE_P12_B64 != ''
         working-directory: projects/macos/ecode
@@ -485,14 +487,20 @@ jobs:
           echo "INSTALL_REF=${{ needs.release.outputs.version }}" >> "$GITHUB_ENV"
       - name: Install Dependencies
         run: |
-          brew install bash create-dmg premake p7zip
-          curl -OL https://github.com/libsdl-org/SDL/releases/download/release-2.32.10/SDL2-2.32.10.dmg
-          hdiutil attach SDL2-2.32.10.dmg
-          sudo cp -r /Volumes/SDL2/SDL2.framework /Library/Frameworks/
-          hdiutil detach /Volumes/SDL2
+          brew install bash create-dmg premake p7zip cmake pkg-config
+          sdl_prefix="$RUNNER_TEMP/sdl3"
+          bash projects/scripts/build-sdl3.sh "$RUNNER_TEMP/sdl3-build" --install \
+            -DCMAKE_INSTALL_PREFIX="$sdl_prefix" -DCMAKE_INSTALL_LIBDIR=lib \
+            -DCMAKE_OSX_ARCHITECTURES=x86_64
+          echo "PKG_CONFIG_PATH=$sdl_prefix/lib/pkgconfig" >> "$GITHUB_ENV"
       - name: Build
         run: |
           bash projects/macos/ecode/cross.build.app.sh
+      - name: Verify SDL3 dylib packaging
+        run: |
+          dylib_dir=projects/macos/ecode/ecode.app/Contents/MacOS
+          otool -D "$dylib_dir/libSDL3.0.dylib" | grep -Fx '@loader_path/libSDL3.0.dylib'
+          otool -L "$dylib_dir/libeepp.dylib" | grep -F '@loader_path/libSDL3.0.dylib ('
       - name: Sign Application
         if: env.MACOS_CERTIFICATE_P12_B64 != ''
         working-directory: projects/macos/ecode
@@ -537,14 +545,15 @@ jobs:
         env:
           INSTALL_REF: ${{ needs.release.outputs.version }}
         with:
-          release: '14.1'
+          release: '14.4'
           envs: 'INSTALL_REF'
-          sync: sshfs
+          sync: scp
           usesh: true
           mem: 8192
           prepare: |
-            pkg install -y bash pcre2 git sdl2 curl premake5 gsed gmake
+            pkg install -y bash pcre2 git curl premake5 gsed gmake cmake pkgconf dbus libxkbcommon libxcb libglvnd mesa-libs libXcursor libXext libXfixes libXi libXrandr libXScrnSaver libXtst wayland wayland-protocols libepoll-shim libudev-devd libinotify
           run: |
+            bash projects/scripts/build-sdl3.sh /tmp/eepp-sdl3-build --install -DCMAKE_INSTALL_PREFIX=/usr/local
             export CC=clang
             export CXX=clang++
             git config --global --add safe.directory "$GITHUB_WORKSPACE"
@@ -578,13 +587,19 @@ jobs:
         env:
           INSTALL_REF: ${{ needs.release.outputs.version }}
         with:
+          release: r1beta6
+          sync: scp
           envs: 'INSTALL_REF'
           usesh: true
           mem: 8192
           disable-cache: true
           prepare: |
-            pkgman install -y libsdl2 libsdl2_devel git gcc premake5
+            pkgman install -y cmake curl unzip pkgconfig mesa_devel git gcc premake5
           run: |
+            sdl_prefix="$HOME/config/non-packaged"
+            bash projects/scripts/build-sdl3.sh /tmp/eepp-sdl3-build --install \
+              -DCMAKE_INSTALL_PREFIX="$sdl_prefix" -DCMAKE_INSTALL_LIBDIR=lib
+            export PKG_CONFIG_PATH="$sdl_prefix/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
             git config --global --add safe.directory "$GITHUB_WORKSPACE"
             sh projects/haiku/ecode/build.app.sh --version ${{ env.INSTALL_REF }}
       - name: Upload Files
